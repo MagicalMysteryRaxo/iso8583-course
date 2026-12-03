@@ -1,0 +1,30 @@
+# Build files
+build/
+*.o
+*.a
+*.exe
+
+# Database files
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Editor files
+.vscode/
+
+# Windows metadata
+*:Zone.Identifier
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Logs
+*.log
+
