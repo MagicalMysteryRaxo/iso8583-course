@@ -1,0 +1,10 @@
+# Question 1. Why can a gateway reject a request locally while an upstream authorization remains necessary for allowed requests?
+    A gateway can reject a transaction locally when it fails predefined rules, such as exceeding the amount limit, having an invalid PAN or coming from an unregistered merchant. However, passing these rules does not mean the transaction is approved. The upstream authorizer must still determine whether the transaction can be authorized.
+# Question 2. Explain how backpressure differs from a transaction policy check.
+    Backpressure controls the flow of data when a system receives more messages than it can process or transmit. A policy check evaluates whether a transaction meets specific business rules. Backpressure protects system resources, while policy checks determine whether a transaction is eligible to be forwarded.
+# Question 3. Why should policy evaluation return an explicit result and reason instead of mixing database writes into every rule?
+    Separating policy evaluation from database writes makes the code easier to understand, maintain and test. Returning an explicit result and reason allows the gateway to decide whether to forward or reject the transaction and record its outcome consistently. It also prevents unnecessary or duplicated database operations.
+# Question 4. What is the risk of treating an SQL lookup failure as “merchant not registered”?
+    An SQL failure does not mean that the merchant is unregistered. The database could be unavailable, locked or experiencing another technical problem. Treating this failure as an unregistered merchant could incorrectly decline valid transactions, create inaccurate records and hide the actual technical issue.
+# Question 5. Why is a monotonic clock preferable to wall-clock time when measuring gateway latency?
+    Wall-clock time can change because of system clock adjustments or synchronization. A monotonic clock does not move backward when these adjustments occur, making it more reliable for measuring elapsed time and calculating transaction latency.
