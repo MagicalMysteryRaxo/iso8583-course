@@ -27,7 +27,7 @@ Initial results:
 
 The normal authorization scenario and the CTest suite passed before the correction.
 
-![Failed test](images/01-fail.png)
+![Failed test](images/01-fail.PNG)
 
 ## 2. GDB investigation
 
@@ -50,7 +50,7 @@ I used the following GDB commands:
 | `continue` | Resume execution until the next breakpoint. |
 | `info args` | Inspect the arguments passed to the persistence function. |
 
-![finding possible functions](images/02-finding-functions.png)
+![finding possible functions](images/02-finding-functions.PNG)
 
 I sent a transaction with STAN 005004 and an amount that exceeded the permitted limit.
 
