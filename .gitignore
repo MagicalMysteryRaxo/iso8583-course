@@ -1,0 +1,14 @@
+build/
+__pycache__/
+*.pyc
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+*:Zone.Identifier
+*.zip
+*.tar.gz
+.vscode/
+gdb-investigation.txt
