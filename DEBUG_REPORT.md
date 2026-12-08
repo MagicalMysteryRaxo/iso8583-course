@@ -27,6 +27,8 @@ Initial results:
 
 The normal authorization scenario and the CTest suite passed before the correction.
 
+![Failed test](images/01-fail.png)
+
 ## 2. GDB investigation
 
 My initial hypothesis was that the database update was either not being executed or was receiving incorrect arguments.
@@ -47,6 +49,8 @@ I used the following GDB commands:
 | `list` | Examine the surrounding source code. |
 | `continue` | Resume execution until the next breakpoint. |
 | `info args` | Inspect the arguments passed to the persistence function. |
+
+![finding possible functions](images/02-finding-functions.png)
 
 I sent a transaction with STAN 005004 and an amount that exceeded the permitted limit.
 
@@ -77,6 +81,7 @@ DE39 = "61"
 
 The second call contained a response message, but its direction argument was incorrectly set to "request".
 
+![Evidence](images/03-evidence.PNG)
 ## 3. Root cause and correction
 
 The root cause was an incorrect argument passed to record_transaction() in the local rejection branch of Session::start().
@@ -131,6 +136,8 @@ PASS local: ISO responses, routing and persistence
 | CTest parser suite | PASS | PASS |
 | Normal authorization | PASS | PASS |
 | Local rejection | FAIL | PASS |
+
+![Passing test](images/03-evidence2.PNG)
 
 ## 5. Conclusion
 
