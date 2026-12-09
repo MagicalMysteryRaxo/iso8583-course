@@ -1,0 +1,9 @@
+build/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+__pycache__/
+*.pyc
+.vscode/
+*:Zone.Identifier
