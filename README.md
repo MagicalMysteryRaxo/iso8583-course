@@ -1,33 +1,27 @@
 
-# Week 11 Day 4 — Gateway Lab
+# Week 11 Day 4: Merchant Transaction Permissions
 
-## 1. Overview
+## 1. Project purpose
 
-This project extends the supplied Week 10 C++ gateway with
-a data-driven merchant permission policy.
+The supplied C++ payment gateway has been extended to support merchant-specific transaction permissions. The new business policy is enforced through SQLite while retaining the existing ISO 8583 protocol and gateway behavior.
 
-The implementation validates merchant transaction permissions
-using SQLite without modifying the ISO 8583 protocol or
-changing existing gateway functionality.
+Only synthetic data is used in this exercise.
 
-All data used in this lab is synthetic.
+## 2. Business rule implementation
 
-## 2. Implementation
+The transaction decision function now performs an additional permission check according to the following rules:
 
-The existing transaction decision function was extended
-to enforce the following business requirements:
-
-- Validate merchant registration before transaction permissions.
-- Apply permission validation only to MTI `0100` and `0200`.
-- Identify the merchant using DE42.
-- Identify the transaction type using MTI + DE3 first two characters.
-- Use SQLite as the source of truth.
-- Use parameterized SQL queries.
-- Avoid hardcoded merchant permissions in the gateway.
-- Apply permission changes without restarting the gateway.
-- Preserve existing validation and persistence behavior.
-- Reject transactions locally when permission is denied.
-- Fail closed when a database error occurs.
+- Confirm that the merchant is registered before checking its permissions.
+- Restrict the new check to requests with MTI `0100` or `0200`.
+- Obtain the merchant reference from DE42.
+- Construct the transaction identifier by combining the MTI with the first two characters of DE3.
+- Read permissions directly from SQLite.
+- Bind query parameters instead of concatenating SQL values.
+- Keep merchant-specific permissions outside the application source code.
+- Recognize database permission updates while the gateway is running.
+- Retain previous validation rules and transaction persistence.
+- Return a local decline when the required permission is absent.
+- Prevent forwarding if a database failure makes the permission check impossible.
 
 ### Transaction Types
 
@@ -61,13 +55,9 @@ LIMIT 1;
 | 61 | Amount limit exceeded |
 | 96 | Technical error |
 
-Allowed transactions are forwarded to the authorizer.
-Locally rejected transactions are not forwarded.
+Requests that pass all applicable checks continue to the authorizer. Requests declined locally never reach the upstream system. Advice, reversal and network management messages continue to follow their original processing paths.
 
-Advice, reversal, and network management messages
-retain their existing processing behavior.
-
-## 3. Build and Dependencies
+## 3. Environment setup and compilation
 
 Requirements: Linux, C++17, CMake, Boost, SQLite and Python 3.
 
@@ -75,7 +65,7 @@ Requirements: Linux, C++17, CMake, Boost, SQLite and Python 3.
 sudo apt-get install cmake g++ libboost-dev libsqlite3-dev python3 sqlite3
 ```
 
-When running as root inside Docker, `sudo` is not required.
+Omit `sudo` when using a Docker container as root.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
@@ -86,9 +76,9 @@ python3 tools/init_database.py --db payments.sqlite
 
 Gateway executable: `./build/gateway`
 
-## 4. Manual Integration Environment
+## 4. Running the integration lab
 
-Open three terminals in the project directory.
+From the project root, use a separate terminal for each component.
 
 ### Terminal 1 — Authorizer
 
@@ -108,27 +98,19 @@ ISO8583_DB_PATH="$PWD/payments.sqlite" ./build/gateway 127.0.0.1:8500 127.0.0.1:
 python3 tools/lab_peer.py client --mti 0200 --de3 000000 --merchant MERCHANT0000001
 ```
 
-Use `python3 tools/lab_peer.py client --help` to view
-the available options.
+Run `python3 tools/lab_peer.py client --help` for additional client arguments.
 
-The synthetic peer is not a complete NIBSS simulator.
-Use unique STAN and RRN values for independent requests.
+The lab peer provides synthetic messages rather than a full NIBSS simulation. Assign distinct STAN and RRN values to independent transactions.
 
-Permission changes must only be performed in the
-disposable lab database, not through the gateway.
+Modify permissions externally in the disposable test database only. The gateway must not write permission records.
 
-## 5. Automated Testing
+## 5. Verification and automated tests
 
-The automated integration test suite is located at:
+Integration tests are provided in:
 
 [tests/test_integration_model.py](tests/test_integration_model.py)
 
-The suite starts the real gateway, a synthetic authorizer,
-and an isolated SQLite database.
-
-It validates response codes, message correlation, transaction
-forwarding, payload preservation, merchant permissions,
-database errors, and transaction persistence.
+The test harness runs the compiled gateway alongside a synthetic authorizer and a separate SQLite database. It checks response codes, request-response correlation, upstream forwarding, unchanged payloads, permission enforcement, database failure handling and persisted transaction records.
 
 ### Test Architecture
 
@@ -141,15 +123,15 @@ flowchart LR
 
 ### Baseline Execution
 
-The original gateway corresponds to commit `f8f5e04`.
+Use the original gateway commit from your local Git history as the baseline. Replace `BASELINE_COMMIT` below with its actual commit hash or tag.
 
-Ensure current changes are committed before switching commits.
+Commit your working changes before checking out the baseline.
 
 ```sh
-git switch --detach f8f5e04
+git switch --detach BASELINE_COMMIT
 cmake -S . -B build_baseline -DCMAKE_BUILD_TYPE=Debug
 cmake --build build_baseline -j2
-git switch w11_dy04
+git switch week11-day4-merchant-permissions
 ```
 
 ```sh
@@ -187,23 +169,17 @@ python3 tests/test_integration_model.py \
 - Parser unit tests (CTest): PASS, reported separately.
 - Detected regressions: 0.
 
-The complete permission matrix covers 14 allowed and
-36 denied merchant and transaction type combinations.
+The permission matrix includes 50 merchant/transaction combinations: 14 permitted and 36 prohibited.
 
-Technical error tests verify the difference between
-business declines (`58`) and database failures (`96`).
+Error scenarios distinguish a missing permission (`58`) from a technical database failure (`96`).
 
-Database integrity tests verify permission restoration,
-historical record preservation, and foreign key integrity.
+Database checks confirm that permissions are restored, historical records remain intact and foreign key constraints are satisfied.
 
-The inherited `tests/test_gateway_integration.py` and
-`tests/public/test_persistence.py` are historical exercises,
-not the acceptance suite for this assignment.
+The inherited scripts `tests/test_gateway_integration.py` and `tests/public/test_persistence.py` belong to earlier exercises and are not the acceptance tests for Day 4.
 
-## 6. Technical Evidence
+## 6. Supporting evidence
 
-All technical evidence is stored in the `evidence/`
-directory of this repository.
+The `evidence/` directory contains the supporting logs, database results and test summaries.
 
 | Evidence | Baseline | Modified |
 | --- | --- | --- |
@@ -214,16 +190,7 @@ directory of this repository.
 | Test summary | [View](evidence/baseline/summary.txt) | [View](evidence/full/summary.txt) |
 | Parser unit tests | N/A | [View](evidence/full/ctest.log) |
 
-Gateway logs provide evidence of transaction processing
-and local declines.
-
-Authorizer logs identify transactions that were forwarded.
-
-Database results include initial and final permissions,
-persisted transactions, status, and outcome codes.
-
-STAN and RRN values provide traceability between test
-results, authorizer logs, and database records.
+Gateway logs show processing decisions and local rejections, while authorizer logs show which requests reached the upstream peer. Database results record the permissions before and after testing, stored transactions, statuses and outcome codes. STAN and RRN allow individual transactions to be traced across these sources.
 
 ### Database Evidence Queries
 
@@ -249,7 +216,7 @@ awk '/code=58/' evidence/full/gateway.log
 awk '/code=96/' evidence/full/gateway.log
 ```
 
-## 7. Defect Report and Conclusion
+## 7. Defect assessment and conclusion
 
 | Classification | Detected Defects |
 | --- | ---: |
@@ -257,23 +224,8 @@ awk '/code=96/' evidence/full/gateway.log
 | Introduced regressions | 0 |
 | New functionality defects | 0 |
 
-No defects or regressions were identified within the
-executed test scenarios.
+No defects were observed in the scenarios reported above. Both gateway versions passed the same ten regression checks. The modified version also passed the functional permission, live permission update, technical error and database integrity scenarios. These results support compliance with the business requirements tested.
 
-The original and modified gateway passed the same
-10 regression tests.
+The test scope does not include performance benchmarks, stress tests, high-concurrency workloads or exhaustive ISO 8583 protocol coverage.
 
-The new merchant permission policy passed all functional,
-dynamic permission, technical error, and database
-integrity tests.
-
-The implementation satisfies the business requirements
-covered by the executed tests.
-
-Performance, stress testing, high-concurrency processing,
-and complete ISO 8583 protocol coverage remain outside
-the scope of this test suite.
-
-Build artifacts and temporary databases are excluded
-from the repository. Source code, build configuration,
-test scripts, logs, and technical evidence are included.
+The repository contains source files, build configuration, test scripts and supporting evidence. Generated build files and temporary databases are excluded.
