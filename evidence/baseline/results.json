@@ -1,0 +1,263 @@
+[
+  {
+    "name": "RT01 valid purchase",
+    "mti": "0200",
+    "de3": "000000",
+    "merchant": "MERCHANT0000001",
+    "stan": "000001",
+    "rrn": "000000000001",
+    "expected_code": "00",
+    "expected_forward": true,
+    "response_mti": "0210",
+    "actual_code": "00",
+    "response_stan": "000001",
+    "response_rrn": "000000000001",
+    "upstream_count": 1,
+    "database_rows": [
+      [
+        "000001",
+        "000000000001",
+        "MERCHANT0000001",
+        "FINANCIAL",
+        "APPROVED",
+        "00"
+      ]
+    ],
+    "errors": [],
+    "status": "PASS"
+  },
+  {
+    "name": "RT02 unregistered merchant",
+    "mti": "0200",
+    "de3": "000000",
+    "merchant": "MERCHANT0009999",
+    "stan": "000002",
+    "rrn": "000000000002",
+    "expected_code": "03",
+    "expected_forward": false,
+    "response_mti": "0210",
+    "actual_code": "03",
+    "response_stan": "000002",
+    "response_rrn": "000000000002",
+    "upstream_count": 0,
+    "database_rows": [
+      [
+        "000002",
+        "000000000002",
+        "MERCHANT0009999",
+        "FINANCIAL",
+        "DECLINED",
+        "03"
+      ]
+    ],
+    "errors": [],
+    "status": "PASS"
+  },
+  {
+    "name": "RT03 invalid Luhn",
+    "mti": "0200",
+    "de3": "000000",
+    "merchant": "MERCHANT0000001",
+    "stan": "000003",
+    "rrn": "000000000003",
+    "expected_code": "14",
+    "expected_forward": false,
+    "response_mti": "0210",
+    "actual_code": "14",
+    "response_stan": "000003",
+    "response_rrn": "000000000003",
+    "upstream_count": 0,
+    "database_rows": [
+      [
+        "000003",
+        "000000000003",
+        "MERCHANT0000001",
+        "FINANCIAL",
+        "DECLINED",
+        "14"
+      ]
+    ],
+    "errors": [],
+    "status": "PASS"
+  },
+  {
+    "name": "RT04 below amount limit",
+    "mti": "0200",
+    "de3": "000000",
+    "merchant": "MERCHANT0000001",
+    "stan": "000004",
+    "rrn": "000000000004",
+    "expected_code": "00",
+    "expected_forward": true,
+    "response_mti": "0210",
+    "actual_code": "00",
+    "response_stan": "000004",
+    "response_rrn": "000000000004",
+    "upstream_count": 1,
+    "database_rows": [
+      [
+        "000004",
+        "000000000004",
+        "MERCHANT0000001",
+        "FINANCIAL",
+        "APPROVED",
+        "00"
+      ]
+    ],
+    "errors": [],
+    "status": "PASS"
+  },
+  {
+    "name": "RT05 at amount limit",
+    "mti": "0200",
+    "de3": "000000",
+    "merchant": "MERCHANT0000001",
+    "stan": "000005",
+    "rrn": "000000000005",
+    "expected_code": "61",
+    "expected_forward": false,
+    "response_mti": "0210",
+    "actual_code": "61",
+    "response_stan": "000005",
+    "response_rrn": "000000000005",
+    "upstream_count": 0,
+    "database_rows": [
+      [
+        "000005",
+        "000000000005",
+        "MERCHANT0000001",
+        "FINANCIAL",
+        "DECLINED",
+        "61"
+      ]
+    ],
+    "errors": [],
+    "status": "PASS"
+  },
+  {
+    "name": "RT06 above amount limit",
+    "mti": "0200",
+    "de3": "000000",
+    "merchant": "MERCHANT0000001",
+    "stan": "000006",
+    "rrn": "000000000006",
+    "expected_code": "61",
+    "expected_forward": false,
+    "response_mti": "0210",
+    "actual_code": "61",
+    "response_stan": "000006",
+    "response_rrn": "000000000006",
+    "upstream_count": 0,
+    "database_rows": [
+      [
+        "000006",
+        "000000000006",
+        "MERCHANT0000001",
+        "FINANCIAL",
+        "DECLINED",
+        "61"
+      ]
+    ],
+    "errors": [],
+    "status": "PASS"
+  },
+  {
+    "name": "RT07 missing DE2",
+    "mti": "0200",
+    "de3": "000000",
+    "merchant": "MERCHANT0000001",
+    "stan": "000007",
+    "rrn": "000000000007",
+    "expected_code": "30",
+    "expected_forward": false,
+    "response_mti": "0210",
+    "actual_code": "30",
+    "response_stan": "000007",
+    "response_rrn": "000000000007",
+    "upstream_count": 0,
+    "database_rows": [
+      [
+        "000007",
+        "000000000007",
+        "MERCHANT0000001",
+        "FINANCIAL",
+        "DECLINED",
+        "30"
+      ]
+    ],
+    "errors": [],
+    "status": "PASS"
+  },
+  {
+    "name": "RT08 financial advice",
+    "mti": "0220",
+    "de3": "000000",
+    "merchant": "MERCHANT0000001",
+    "stan": "000008",
+    "rrn": "000000000008",
+    "expected_code": "00",
+    "expected_forward": true,
+    "response_mti": "0230",
+    "actual_code": "00",
+    "response_stan": "000008",
+    "response_rrn": "000000000008",
+    "upstream_count": 1,
+    "database_rows": [
+      [
+        "000008",
+        "000000000008",
+        "MERCHANT0000001",
+        "ADVICE",
+        "APPROVED",
+        "00"
+      ]
+    ],
+    "errors": [],
+    "status": "PASS"
+  },
+  {
+    "name": "RT09 reversal",
+    "mti": "0420",
+    "de3": "000000",
+    "merchant": "MERCHANT0000001",
+    "stan": "000009",
+    "rrn": "000000000009",
+    "expected_code": "00",
+    "expected_forward": true,
+    "response_mti": "0430",
+    "actual_code": "00",
+    "response_stan": "000009",
+    "response_rrn": "000000000009",
+    "upstream_count": 1,
+    "database_rows": [
+      [
+        "000009",
+        "000000000009",
+        "MERCHANT0000001",
+        "REVERSAL",
+        "APPROVED",
+        "00"
+      ]
+    ],
+    "errors": [],
+    "status": "PASS"
+  },
+  {
+    "name": "RT10 network management",
+    "mti": "0800",
+    "de3": "000000",
+    "merchant": "MERCHANT0000001",
+    "stan": "000010",
+    "rrn": "000000000010",
+    "expected_code": "00",
+    "expected_forward": true,
+    "response_mti": "0810",
+    "actual_code": "00",
+    "response_stan": "000010",
+    "response_rrn": "000000000010",
+    "upstream_count": 1,
+    "database_rows": [],
+    "errors": [],
+    "status": "PASS"
+  }
+]

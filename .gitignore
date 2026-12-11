@@ -1,0 +1,72 @@
+# CMake build directories
+build/
+build_baseline/
+cmake-build-*/
+
+# Gateway executable
+gateway
+
+# Compiled files
+*.o
+*.obj
+*.a
+*.so
+*.exe
+
+# Temporary files
+*.tmp
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Logs and diagnostic files
+
+*.pcap
+*.pcapng
+
+
+# SQLite database files
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+
+# Core dumps
+core
+core.*
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+
+#Visual Code Settings
+.vscode/
+
+# Logs and diagnostic files
+*.log
+*.pcap
+*.pcapng
+
+# Include technical test evidence
+!evidence/**/*.logbuild/
+*.sqlite*
+*.db*
+*.log
+__pycache__/
+*:Zone.Identifier
