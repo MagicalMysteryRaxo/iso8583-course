@@ -1,27 +1,34 @@
 
-# Week 11 Day 4: Merchant Transaction Permissions
 
-## 1. Project purpose
+# Week 11 Day 4 — Gateway Lab
 
-The supplied C++ payment gateway has been extended to support merchant-specific transaction permissions. The new business policy is enforced through SQLite while retaining the existing ISO 8583 protocol and gateway behavior.
+## 1. Overview
 
-Only synthetic data is used in this exercise.
+This project extends the supplied Week 10 C++ gateway with
+a data-driven merchant permission policy.
 
-## 2. Business rule implementation
+The implementation validates merchant transaction permissions
+using SQLite without modifying the ISO 8583 protocol or
+changing existing gateway functionality.
 
-The transaction decision function now performs an additional permission check according to the following rules:
+All data used in this lab is synthetic.
 
-- Confirm that the merchant is registered before checking its permissions.
-- Restrict the new check to requests with MTI `0100` or `0200`.
-- Obtain the merchant reference from DE42.
-- Construct the transaction identifier by combining the MTI with the first two characters of DE3.
-- Read permissions directly from SQLite.
-- Bind query parameters instead of concatenating SQL values.
-- Keep merchant-specific permissions outside the application source code.
-- Recognize database permission updates while the gateway is running.
-- Retain previous validation rules and transaction persistence.
-- Return a local decline when the required permission is absent.
-- Prevent forwarding if a database failure makes the permission check impossible.
+## 2. Implementation
+
+The existing transaction decision function was extended
+to enforce the following business requirements:
+
+- Validate merchant registration before transaction permissions.
+- Apply permission validation only to MTI `0100` and `0200`.
+- Identify the merchant using DE42.
+- Identify the transaction type using MTI + DE3 first two characters.
+- Use SQLite as the source of truth.
+- Use parameterized SQL queries.
+- Avoid hardcoded merchant permissions in the gateway.
+- Apply permission changes without restarting the gateway.
+- Preserve existing validation and persistence behavior.
+- Reject transactions locally when permission is denied.
+- Fail closed when a database error occurs.
 
 ### Transaction Types
 
@@ -55,9 +62,13 @@ LIMIT 1;
 | 61 | Amount limit exceeded |
 | 96 | Technical error |
 
-Requests that pass all applicable checks continue to the authorizer. Requests declined locally never reach the upstream system. Advice, reversal and network management messages continue to follow their original processing paths.
+Allowed transactions are forwarded to the authorizer.
+Locally rejected transactions are not forwarded.
 
-## 3. Environment setup and compilation
+Advice, reversal, and network management messages
+retain their existing processing behavior.
+
+## 3. Build and Dependencies
 
 Requirements: Linux, C++17, CMake, Boost, SQLite and Python 3.
 
@@ -65,7 +76,7 @@ Requirements: Linux, C++17, CMake, Boost, SQLite and Python 3.
 sudo apt-get install cmake g++ libboost-dev libsqlite3-dev python3 sqlite3
 ```
 
-Omit `sudo` when using a Docker container as root.
+When running as root inside Docker, `sudo` is not required.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
@@ -76,9 +87,9 @@ python3 tools/init_database.py --db payments.sqlite
 
 Gateway executable: `./build/gateway`
 
-## 4. Running the integration lab
+## 4. Manual Integration Environment
 
-From the project root, use a separate terminal for each component.
+Open three terminals in the project directory.
 
 ### Terminal 1 — Authorizer
 
@@ -98,11 +109,14 @@ ISO8583_DB_PATH="$PWD/payments.sqlite" ./build/gateway 127.0.0.1:8500 127.0.0.1:
 python3 tools/lab_peer.py client --mti 0200 --de3 000000 --merchant MERCHANT0000001
 ```
 
-Run `python3 tools/lab_peer.py client --help` for additional client arguments.
+Use `python3 tools/lab_peer.py client --help` to view
+the available options.
 
-The lab peer provides synthetic messages rather than a full NIBSS simulation. Assign distinct STAN and RRN values to independent transactions.
+The synthetic peer is not a complete NIBSS simulator.
+Use unique STAN and RRN values for independent requests.
 
-Modify permissions externally in the disposable test database only. The gateway must not write permission records.
+Permission changes must only be performed in the
+disposable lab database, not through the gateway.
 
 ## 5. Verification and automated tests
 
